@@ -1,0 +1,157 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "OK",
+        "ALERT"
+      ],
+      "description": "ALERT when the payer, payment method, amount, or payment date cannot be determined without guessing. Otherwise OK."
+    },
+    "payer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The person, company, organization, agency, or customer that sent the payment to State of the Arc Electric. State of the Arc Electric must never be returned as the payer."
+    },
+    "payment_method": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "Check",
+            "Cash",
+            "Credit Card",
+            "Debit Card",
+            "Square",
+            "Bank ACH",
+            "Wire Transfer",
+            "PayPal",
+            "Venmo",
+            "Zelle",
+            "Money Order",
+            "Other Electronic Payment"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The payment method clearly supported by the document, or null when unavailable or ambiguous."
+    },
+    "amount": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The amount paid or sent by the payer, formatted with exactly two decimal places and no currency symbol, or null when unavailable."
+    },
+    "amount_source": {
+      "type": "string",
+      "enum": [
+        "printed",
+        "calculated",
+        "unavailable"
+      ],
+      "description": "Whether the payment amount was clearly printed, calculated exactly from fully legible information, or unavailable."
+    },
+    "date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/\\d{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The actual payment, transaction, check, transfer, ACH effective, or received date formatted as MM/DD/YY, or null when unavailable or ambiguous."
+    },
+    "po_number": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d{4}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "A four-digit PO number extracted only from an original filename consisting of exactly four digits followed by one file extension. Leading zeros must be preserved, and 0000 is valid. Null for every other filename format."
+    },
+    "alert_message": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When status is ALERT, begins with *ALERT* and explains which required payment fields could not be determined and why. Null when status is OK."
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "payer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact visible text or document evidence identifying the payer, or an explanation of why the payer is unavailable."
+        },
+        "payment_method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact visible evidence supporting the payment method, or an explanation of why the method is unavailable."
+        },
+        "amount": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact visible amount text, exact arithmetic used, or an explanation of why the amount is unavailable."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact visible date text and its label, or an explanation of why the correct payment date is unavailable."
+        },
+        "po_number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The original filename and an explanation of whether it produced a valid four-digit PO number."
+        }
+      },
+      "required": [
+        "payer",
+        "payment_method",
+        "amount",
+        "date",
+        "po_number"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "status",
+    "payer",
+    "payment_method",
+    "amount",
+    "amount_source",
+    "date",
+    "po_number",
+    "alert_message",
+    "evidence"
+  ],
+  "additionalProperties": false
+}
